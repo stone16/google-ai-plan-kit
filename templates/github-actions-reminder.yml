@@ -28,7 +28,7 @@ jobs:
             if (url) {
               try {
                 const destination = new URL(url);
-                if (destination.protocol !== 'https:' || destination.username) throw new Error();
+                if (destination.protocol !== 'https:' || destination.username || destination.password) throw new Error();
                 let payload = { text, title, status: 'reminder' };
                 const host = destination.hostname;
                 const feishu = ['open.feishu.cn', 'open.larksuite.com'].includes(host);

@@ -14,7 +14,7 @@ _SIGNALS = {
     ),
     "claimed": (
         r"(?:already|successfully) claimed",
-        r"(?:monthly )?credits? (?:have been |has been )?claimed",
+        r"(?<!no )(?<!no monthly )(?:monthly )?credits? (?:have been |has been )?claimed",
         r"you(?:'ve| have)? claimed (?:this month|your (?:monthly )?credits?)",
     ),
     "claimable": (

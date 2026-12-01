@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+from http.client import HTTPException
 from urllib.error import URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -69,5 +70,5 @@ def send_webhook(url, payload):
                 result = json.loads(response.read(16_384))
                 if result.get("code", result.get("StatusCode")) != 0:
                     raise ValueError
-    except (OSError, URLError, ValueError, AttributeError):
+    except (HTTPException, OSError, URLError, ValueError, AttributeError):
         raise RuntimeError("Webhook delivery failed. Check the configured endpoint and its permissions.") from None

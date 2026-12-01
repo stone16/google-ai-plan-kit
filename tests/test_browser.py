@@ -9,6 +9,9 @@ class BrowserTests(unittest.TestCase):
     def test_classification_uses_claim_and_login_signals(self):
         cases = (
             ("Monthly credits already claimed. Claim credits", "claimed"),
+            ("Monthly credits claimed", "claimed"),
+            ("No credits claimed yet", "unknown"),
+            ("No monthly credits claimed yet. Claim your monthly credits", "claimable"),
             ("Developer Program\nClaim your monthly credits", "claimable"),
             ("Claim your $10 credit", "claimable"),
             ("Sign in to Google AI Studio to continue", "login_required"),

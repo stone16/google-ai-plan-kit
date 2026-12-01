@@ -67,6 +67,13 @@ class LedgerTests(unittest.TestCase):
             Ledger.initialize(self.path, Config.for_plan("pro"))
         self.assertEqual(self.path.read_bytes(), original)
 
+    def test_record_before_init_creates_no_files_or_directories(self):
+        for path in (self.path, self.path.parent / "missing" / "ledger.json"):
+            with self.subTest(path=path):
+                with self.assertRaises(FileNotFoundError):
+                    Ledger.record(path, "2025-01", date(2025, 1, 1))
+                self.assertEqual(list(self.path.parent.iterdir()), [])
+
     def test_failed_replace_leaves_previous_ledger_intact(self):
         Ledger.initialize(self.path, Config.for_plan("pro"))
         original = self.path.read_bytes()

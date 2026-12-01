@@ -160,6 +160,7 @@ class Ledger:
     def record(cls, path, month, issued_on, amount=None, note=""):
         parse_month(month)
         expiry_date(issued_on)
+        path.stat()  # Fail before creating the lock file if the ledger is missing.
         with _write_lock(path):
             ledger = cls.load(path)
             if any(claim.month == month for claim in ledger.claims):

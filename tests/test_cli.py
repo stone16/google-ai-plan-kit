@@ -5,6 +5,7 @@ import plistlib
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from http.client import BadStatusLine, InvalidURL
 from pathlib import Path
 from urllib.error import URLError
 from unittest.mock import MagicMock, patch
@@ -79,12 +80,17 @@ class CliTests(unittest.TestCase):
 
     def test_notification_failures_are_reported_without_echoing_url(self):
         self.invoke("init")
-        with patch("aistudio_credit_keeper.notify.urlopen", side_effect=URLError("private details")):
-            code, output, errors = self.invoke("check", "--json", "--webhook-url", "https://example.com/private")
-        self.assertEqual(code, 1)
-        self.assertEqual(json.loads(output)["notifications"]["webhook"], "failed")
-        self.assertIn("Webhook delivery failed", errors)
-        self.assertNotIn("private", errors)
+        path = "/private-fixture"
+        for exception in (URLError, InvalidURL, BadStatusLine):
+            with self.subTest(exception=exception.__name__):
+                with patch("aistudio_credit_keeper.notify.urlopen", side_effect=exception(path)):
+                    code, output, errors = self.invoke(
+                        "check", "--json", "--webhook-url", "https://example.com" + path
+                    )
+                self.assertEqual(code, 1)
+                self.assertEqual(json.loads(output)["notifications"]["webhook"], "failed")
+                self.assertIn("Webhook delivery failed", errors)
+                self.assertNotIn(path, output + errors)
 
     def test_claimed_month_without_expiring_grants_stays_quiet(self):
         self.invoke("init")
