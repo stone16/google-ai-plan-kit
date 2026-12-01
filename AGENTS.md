@@ -2,6 +2,9 @@
 
 | Task | Location |
 | --- | --- |
+| Agent skill and claim workflow | [SKILL.md](SKILL.md) |
+| Standalone prompts | [prompts/](prompts/) |
+| Benefit tiers, sources, and verification points | [docs/benefits-checklist.md](docs/benefits-checklist.md) |
 | CLI commands and output | `src/aistudio_credit_keeper/cli.py` |
 | Claim dates, totals, and JSON persistence | `src/aistudio_credit_keeper/ledger.py` |
 | Page classification and optional CDP | `src/aistudio_credit_keeper/browser.py` |

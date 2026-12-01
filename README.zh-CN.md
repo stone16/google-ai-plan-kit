@@ -1,16 +1,37 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-# AI Studio Credit Keeper
+# Google AI Pro / Ultra 全权益工具包
 
-Google AI Pro 和 Google AI Ultra 订阅者每月都可以在 Google Builders Hub 领取 Developer Program 额度。额度需要手动领取，自发放日起 12 个月后到期。这个 Python 命令行工具会提醒你查看当月额度，并记录已领取额度的到期日。
+`google-ai-plan-kit` 帮你查清 Google AI 套餐都包含什么、哪些权益还没领，以及已领的每月 Cloud 额度什么时候到期。工具包包含一份可直接复制的提示词、可安装的 Agent Skill，以及零运行时依赖的 `aistudio-credit-keeper` CLI。
 
-| 套餐 | 每月额度 |
-| --- | ---: |
-| Google AI Pro | $10 |
-| Google AI Ultra（5x） | $40 |
-| Google AI Ultra（20x） | $100 |
+| 用法 | 适合做什么 |
+| --- | --- |
+| [方式 A · 交给 AI Agent（推荐）](#方式-a交给-ai-agent推荐) | 在浏览器里查完七类权益，逐项告诉你下一步点哪里。 |
+| [方式 B · 用本地账本和自动提醒](#方式-b用本地账本和自动提醒) | 打开 Builders Hub 权益页、登记额度、跟踪 12 个月到期日，按月提醒。 |
 
-## 快速开始
+## 方式 A：交给 AI Agent（推荐）
+
+复制[简体中文提示词](prompts/audit-and-claim.zh-CN.md)或[英文提示词](prompts/audit-and-claim.md)，粘贴到 Claude Code、Codex、Antigravity、Cursor，或任意能操作浏览器的 AI Agent，无需安装工具包。Agent 可以用你已经登录的浏览器会话。遇到登录、账单或付款页面时，它会停下来，告诉你下一步具体点哪里。
+
+经常用的话，把 [SKILL.md](SKILL.md) 复制到工作区的技能目录下，文件夹命名为 `google-ai-plan-kit`。Claude Code 用 `.claude/skills/`，Codex 和 Antigravity 用 `.agents/skills/`，Cursor 用 `.cursor/skills/`。新开会话后，让 Agent 核查 Google AI 套餐权益。[Claude Code](https://code.claude.com/docs/en/skills) · [Codex](https://developers.openai.com/codex/skills) · [Antigravity](https://antigravity.google/docs/skills) · [Cursor](https://cursor.com/docs/skills)
+
+### 七类权益一览
+
+| 权益 | Google AI Pro | Ultra 5x | Ultra 20x |
+| --- | --- | --- | --- |
+| 每月 Gen AI & Cloud 额度 | $10 | $40 | $100 |
+| YouTube Premium | 支持地区提供 Lite 个人版 | 支持地区提供 Premium 家庭版 | 支持地区提供 Premium 家庭版 |
+| Google Flow 每月视频和图片额度 | 1,000 | 10,000 | 25,000 |
+| Antigravity | Pro 配额，检查超额设置 | 5x 配额，检查超额设置 | 20x 配额，检查超额设置 |
+| Google One 存储、家庭共享和活动 | 官网当前列 5 TB，以账号为准 | 20 TB | 30 TB |
+| NotebookLM / Gemini Notebook、Deep Research、Colab、Discord | 更高用量，含 Colab 算力 | 更高上限，含 Ultra 会员 Discord | Ultra 最高档用量，含会员 Discord |
+| 仅限美国或有地区限制的权益 | 查 Chrome auto-browse、Playground、Dreambeans、Health 和 Home | 另查 Project Genie 资格 | 另查 Project Genie 资格 |
+
+> **仅限美国和地区限制。** 非美国账号可以跳过已确认仅限美国的项目，例如 Ultra 的 Google Earth Gemini 功能。Chrome auto-browse 和 Dreambeans 有美国上线记录。Playground 也列出印度，Project Genie 已扩展到更多国家，Google Health Premium 和 Home Premium 则各有地区和设备要求。[权益参考表及官方入口](docs/benefits-checklist.md)
+
+## 方式 B：用本地账本和自动提醒
+
+`aistudio-credit-keeper` 用来登记每月 Cloud 额度，跟踪 12 个月到期日，默认打开 Google Builders Hub 的 Benefits 页面。可选用 Chrome DevTools Protocol（CDP）只读检查页面状态，也可通过 launchd、cron 或 GitHub Actions 设置提醒。
 
 在仓库目录中使用 Python 3.9 或更新版本安装。核心功能只使用 Python 标准库。
 
@@ -103,7 +124,9 @@ aistudio-credit-keeper schedule --format github-actions --day 1 --hour 1 --minut
 
 ## 常见问题
 
-**家庭共享成员可以领取吗？** 只有主订阅者的个人 Gmail 账号符合资格，共享套餐权益的家庭成员不能单独领取这笔额度。
+**家庭共享成员能单独领 Cloud 额度吗？** 这笔额度由符合条件的主订阅者领取。成员仍可使用符合共享条件的权益，例如部分 Ultra 套餐包含的 YouTube Premium 家庭版。[Developer Program 权益问答](https://developers.google.com/profile/help/benefits)
+
+**以前单买的 YouTube Premium 会自动停扣吗？** 先查套餐权益是否已激活，再查旧会员是否还会续费。Google 对已有订阅的激活规则有所不同。[Google One 权益](https://one.google.com/benefits) · [YouTube 付费会员](https://www.youtube.com/paid_memberships)
 
 **为什么要求 Prepay 付费余额大于 $0？** 在 Prepay 付费余额为正时，AI Studio 会优先抵扣促销额度，再扣付费余额。两项金额均可在 AI Studio 查看。
 
@@ -112,5 +135,7 @@ aistudio-credit-keeper schedule --format github-actions --day 1 --hour 1 --minut
 ## 安全与隐私
 
 账本保存套餐设置、额度月份、发放日期、金额和可选备注。请勿在备注里填写敏感信息。工具不会保存或导出 Google 登录凭据、Cookie 和 API 密钥。浏览器检查的结果仅在本地显示。通知文本根据本地账本中的日期和金额生成。GitHub 工作流发送固定提醒，无需 Google 凭据。
+
+使用提示词或 Skill 时，登录、设置账单账号和付款都由你在 Google 官方页面操作。Agent 的报告里也不应出现凭据或账号明细。
 
 使用 MIT 许可证。

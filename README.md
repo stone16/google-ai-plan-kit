@@ -1,16 +1,37 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-# AI Studio Credit Keeper
+# Google AI Pro / Ultra Full Benefits Kit
 
-Google AI Pro and Google AI Ultra subscribers can claim Developer Program credits each month in Google Builders Hub. The monthly grant is easy to forget and expires 12 calendar months after issuance. This Python CLI reminds you to claim it and tracks when recorded grants expire.
+`google-ai-plan-kit` helps you see what your Google AI plan includes, claim eligible benefits, and track when your monthly Cloud credits expire. It bundles a copy-paste prompt, an installable agent skill, and the zero-dependency `aistudio-credit-keeper` CLI.
 
-| Plan | Monthly grant |
-| --- | ---: |
-| Google AI Pro | $10 |
-| Google AI Ultra (5x) | $40 |
-| Google AI Ultra (20x) | $100 |
+| Choose a method | What you get |
+| --- | --- |
+| [Method A · Hand to your AI agent (recommended)](#method-a-hand-to-your-ai-agent-recommended) | Audit all seven benefit categories in your browser and get the exact next step for each. |
+| [Method B · Local monthly ledger and reminders](#method-b-local-monthly-ledger--automated-reminders) | Open Builders Hub Benefits, record grants, track 12-month expiry, and schedule reminders. |
 
-## Quick start
+## Method A: Hand to your AI agent (recommended)
+
+Copy the [English prompt](prompts/audit-and-claim.md) or [简体中文 prompt](prompts/audit-and-claim.zh-CN.md) into Claude Code, Codex, Antigravity, Cursor, or any browser-capable AI agent. It works without installing the kit. The agent can use a browser session you already signed in to and hands you the exact next click at login, billing, or payment screens.
+
+For repeat use, copy [SKILL.md](SKILL.md) into a `google-ai-plan-kit` folder under your tool's workspace skills directory. Use `.claude/skills/` for Claude Code, `.agents/skills/` for Codex or Antigravity, and `.cursor/skills/` for Cursor. Start a new session and ask for a Google AI benefits audit. [Claude Code](https://code.claude.com/docs/en/skills) · [Codex](https://developers.openai.com/codex/skills) · [Antigravity](https://antigravity.google/docs/skills) · [Cursor](https://cursor.com/docs/skills)
+
+### What the audit covers
+
+| Benefit | Google AI Pro | Ultra 5x | Ultra 20x |
+| --- | --- | --- | --- |
+| Monthly Gen AI & Cloud credits | $10 | $40 | $100 |
+| YouTube Premium | Lite individual where offered | Premium Family where offered | Premium Family where offered |
+| Google Flow monthly video and image credits | 1,000 | 10,000 | 25,000 |
+| Antigravity | Pro quota, check overage setting | 5x quota, check overage setting | 20x quota, check overage setting |
+| Google One storage, family sharing, and offers | 5 TB on the current plan comparison, verify account | 20 TB | 30 TB |
+| NotebookLM / Gemini Notebook, Deep Research, Colab, Discord | Expanded access and included Colab compute | Higher caps and Ultra member Discord | Highest Ultra access and Ultra member Discord |
+| US-only and region-restricted perks | Check Chrome auto-browse, Playground, Dreambeans, Health, and Home | Also check Project Genie eligibility | Also check Project Genie eligibility |
+
+> **US-only and regional perks.** Skip confirmed US-only offers if your account is outside the US, such as Ultra's Gemini features in Google Earth. Chrome auto-browse and Dreambeans have US rollouts. Playground also lists India, Project Genie has expanded to other countries, and Google Health Premium and Home Premium have their own country and device requirements. [Benefits reference and official links](docs/benefits-checklist.md)
+
+## Method B: Local monthly ledger & automated reminders
+
+The `aistudio-credit-keeper` CLI tracks monthly Cloud grants and their 12-month expiry. Its default target is Google Builders Hub Benefits. Use the optional read-only Chrome DevTools Protocol (CDP) check for page hints, and set reminders through launchd, cron, or GitHub Actions.
 
 From the repository directory, install with Python 3.9 or newer. The core has no third-party runtime dependencies.
 
@@ -103,7 +124,9 @@ aistudio-credit-keeper schedule --format github-actions --day 1 --hour 1 --minut
 
 ## FAQ
 
-**Does family sharing qualify?** The primary subscriber’s personal Gmail account is eligible. A family member using shared plan benefits cannot claim a separate grant.
+**Can family members claim separate Cloud credits?** The eligible primary subscriber can claim the grant. Shared members can use eligible family benefits, including YouTube Premium Family on qualifying Ultra accounts. [Developer Program benefits FAQ](https://developers.google.com/profile/help/benefits)
+
+**Will an old YouTube Premium plan stop renewing?** Check the bundled offer and your paid membership before changing either. Google applies different activation rules to existing memberships. [Google One Benefits](https://one.google.com/benefits) · [YouTube paid memberships](https://www.youtube.com/paid_memberships)
 
 **Why does Prepay need a positive paid balance?** AI Studio applies promotional credits before paid balance as long as the Prepay paid balance stays above $0. Check both values in AI Studio.
 
@@ -112,5 +135,7 @@ aistudio-credit-keeper schedule --format github-actions --day 1 --hour 1 --minut
 ## Security and privacy
 
 The ledger stores plan settings, grant month, issuance date, amount, and optional notes. Keep sensitive information out of notes. The CLI stores or exports no Google credentials, cookies, or API keys. The browser hint stays local, and notifications contain reminder text built from local grant dates and amounts. The GitHub workflow sends a fixed reminder and needs no Google credentials.
+
+The prompt and skill leave sign-in, billing account setup, and payments to you. Use official Google pages for those steps and keep credentials and account details out of the agent report.
 
 MIT license.
