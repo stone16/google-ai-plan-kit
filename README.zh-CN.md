@@ -22,12 +22,19 @@
 | 每月 Gen AI & Cloud 额度 | $10 | $40 | $100 |
 | YouTube Premium | 支持地区提供 Lite 个人版 | 支持地区提供 Premium 家庭版 | 支持地区提供 Premium 家庭版 |
 | Google Flow 每月视频和图片额度 | 1,000 | 10,000 | 25,000 |
-| Antigravity | Pro 配额，检查超额设置 | 5x 配额，检查超额设置 | 20x 配额，检查超额设置 |
+| Antigravity 和 Gemini 用量 | Antigravity Pro 配额，分别检查超额设置 | Antigravity 5x 配额，分别检查超额设置 | Antigravity 20x 配额，分别检查超额设置 |
 | Google One 存储、家庭共享和活动 | 官网当前列 5 TB，以账号为准 | 20 TB | 30 TB |
-| NotebookLM / Gemini Notebook、Deep Research、Colab、Discord | 更高用量，含 Colab 算力 | 更高上限，含 Ultra 会员 Discord | Ultra 最高档用量，含会员 Discord |
+| Gemini Notebook、Deep Research、Colab、Discord | 更高用量，含 Colab 算力 | 更高上限，含 Ultra 会员 Discord | Ultra 最高档用量，含会员 Discord |
 | 仅限美国或有地区限制的权益 | 查 Chrome auto-browse、Playground、Dreambeans、Health 和 Home | 另查 Project Genie 资格 | 另查 Project Genie 资格 |
 
 > **仅限美国和地区限制。** 非美国账号可以跳过已确认仅限美国的项目，例如 Ultra 的 Google Earth Gemini 功能。Chrome auto-browse 和 Dreambeans 有美国上线记录。Playground 也列出印度，Project Genie 已扩展到更多国家，Google Health Premium 和 Home Premium 则各有地区和设备要求。[权益参考表及官方入口](docs/benefits-checklist.md)
+
+- 到 [Google One AI 活动页](https://one.google.com/ai/activity) 查 AI credits 的余额、到期日和使用记录。[AI credits 购买页](https://one.google.com/ai/credits) 仅用于购买充值包。
+- 到 [Gemini 用量页](https://gemini.google.com/usage) 查用量上限，并确认 **Extra usage**（超额计费）显示 **Off** 还是 **On**。
+- 从 [Google Flow](https://flow.google.com/) 进入。旧地址 `labs.google/fx/tools/flow` 可能无法连接。
+- [Gemini Notebook](https://notebook.google.com/) 原名 NotebookLM，`notebooklm.google.com` 会跳转到这里。符合条件的笔记本每本最多支持 600 个来源，空白笔记本可能只显示 `ULTRA` 徽标。
+- Ultra 专属 Discord 邀请通常随欢迎邮件发出，Google One 权益页可能不显示。Flow 链接的是另一个公开的 [Google Labs Discord](https://discord.com/invite/googlelabs)。
+- 如果美国 Google Payments 账号的 [Google One 权益页](https://one.google.com/benefits) 显示 Google Play Points Gold，只能在手机上的 Google Play 商店 App 里领取。
 
 ## 方式 B：用本地账本和自动提醒
 

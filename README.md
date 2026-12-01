@@ -22,12 +22,19 @@ For repeat use, copy [SKILL.md](SKILL.md) into a `google-ai-plan-kit` folder und
 | Monthly Gen AI & Cloud credits | $10 | $40 | $100 |
 | YouTube Premium | Lite individual where offered | Premium Family where offered | Premium Family where offered |
 | Google Flow monthly video and image credits | 1,000 | 10,000 | 25,000 |
-| Antigravity | Pro quota, check overage setting | 5x quota, check overage setting | 20x quota, check overage setting |
+| Antigravity and Gemini usage | Antigravity Pro quota, check each overage setting | 5x Antigravity quota, check each overage setting | 20x Antigravity quota, check each overage setting |
 | Google One storage, family sharing, and offers | 5 TB on the current plan comparison, verify account | 20 TB | 30 TB |
-| NotebookLM / Gemini Notebook, Deep Research, Colab, Discord | Expanded access and included Colab compute | Higher caps and Ultra member Discord | Highest Ultra access and Ultra member Discord |
+| Gemini Notebook, Deep Research, Colab, Discord | Expanded access and included Colab compute | Higher caps and Ultra member Discord | Highest Ultra access and Ultra member Discord |
 | US-only and region-restricted perks | Check Chrome auto-browse, Playground, Dreambeans, Health, and Home | Also check Project Genie eligibility | Also check Project Genie eligibility |
 
 > **US-only and regional perks.** Skip confirmed US-only offers if your account is outside the US, such as Ultra's Gemini features in Google Earth. Chrome auto-browse and Dreambeans have US rollouts. Playground also lists India, Project Genie has expanded to other countries, and Google Health Premium and Home Premium have their own country and device requirements. [Benefits reference and official links](docs/benefits-checklist.md)
+
+- Check your AI credit balance, expiration, and usage history in [Google One AI activity](https://one.google.com/ai/activity). The [AI credits purchase page](https://one.google.com/ai/credits) is for top-up packages only.
+- Check Gemini limits and whether **Extra usage** (overage billing) is **Off** or **On** in [Gemini Usage](https://gemini.google.com/usage).
+- Use [Google Flow](https://flow.google.com/). The older `labs.google/fx/tools/flow` address may fail to connect.
+- Open [Gemini Notebook](https://notebook.google.com/), formerly NotebookLM. `notebooklm.google.com` redirects there. A blank notebook may show the `ULTRA` badge without displaying the 600-source cap for eligible notebooks.
+- The Ultra-exclusive Discord invite typically arrives in your Ultra welcome email and may be absent from Google One Benefits. Flow links to the separate public [Google Labs Discord](https://discord.com/invite/googlelabs).
+- If Google Play Points Gold appears in [Google One Benefits](https://one.google.com/benefits) for your US Google Payments account, redeem it in the mobile Google Play Store app only.
 
 ## Method B: Local monthly ledger & automated reminders
 
