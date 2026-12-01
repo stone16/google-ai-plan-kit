@@ -5,7 +5,7 @@ import sys
 from datetime import date
 
 from . import __version__
-from .browser import PAGES, inspect_via_cdp, open_claim_page
+from .browser import DEFAULT_TARGET, PAGES, inspect_via_cdp, open_claim_page
 from .ledger import PLAN_AMOUNTS, Config, Ledger, ledger_path, parse_date
 from .notify import send_desktop, send_webhook
 from .schedule import render_schedule
@@ -31,11 +31,11 @@ def _parser():
     status.add_argument("--today", metavar="YYYY-MM-DD")
     status.add_argument("--strict", action="store_true", help="Exit 2 if the selected month is unclaimed.")
 
-    opener = subcommands.add_parser("open", parents=[data_dir], help="Open AI Studio or the Developer Program.")
-    opener.add_argument("--target", choices=PAGES, default="billing")
+    opener = subcommands.add_parser("open", parents=[data_dir], help="Open a Google credit page.")
+    opener.add_argument("--target", choices=PAGES, default=DEFAULT_TARGET, help="Page to open (default: %(default)s).")
     opener.add_argument("--no-browser", action="store_true")
 
-    record = subcommands.add_parser("record", parents=[data_dir], help="Record a claim after claiming in AI Studio.")
+    record = subcommands.add_parser("record", parents=[data_dir], help="Record a confirmed credit grant.")
     record.add_argument("--date", metavar="YYYY-MM-DD", help="Issuance date (default: today).")
     record.add_argument("--month", metavar="YYYY-MM", help="Grant month (default: issuance month).")
     record.add_argument("--amount", help="Override the USD amount recorded for this grant.")
@@ -50,7 +50,9 @@ def _parser():
 
     check = subcommands.add_parser("check", parents=[data_dir], help="Check status and optionally send reminders.")
     check.add_argument("--cdp-url", help="Optional Chrome remote debugging endpoint.")
-    check.add_argument("--target", choices=PAGES, default="billing", help="Page to inspect or open.")
+    check.add_argument(
+        "--target", choices=PAGES, default=DEFAULT_TARGET, help="Page to inspect or open (default: %(default)s)."
+    )
     check.add_argument("--notify", action="store_true", help="Use desktop notifications.")
     check.add_argument("--webhook-url", help="Override AISTUDIO_WEBHOOK_URL for this invocation.")
     check.add_argument("--open-if-unclaimed", action="store_true")

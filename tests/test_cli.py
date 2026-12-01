@@ -50,12 +50,14 @@ class CliTests(unittest.TestCase):
 
     def test_open_without_browser_is_exact_url(self):
         with patch("aistudio_credit_keeper.cli.open_claim_page") as launch:
-            for target, url in (
-                ("home", "https://aistudio.google.com/"),
-                ("program", "https://developers.google.com/program"),
+            for target_args, url in (
+                ((), "https://me.developers.google.com/benefits"),
+                (("--target", "billing"), "https://aistudio.google.com/billing"),
+                (("--target", "home"), "https://aistudio.google.com/"),
+                (("--target", "program"), "https://developers.google.com/program"),
             ):
-                with self.subTest(target=target):
-                    code, output, _ = self.invoke("open", "--target", target, "--no-browser")
+                with self.subTest(target_args=target_args):
+                    code, output, _ = self.invoke("open", "--no-browser", *target_args)
                     self.assertEqual((code, output), (0, url + "\n"))
         launch.assert_not_called()
 
@@ -81,7 +83,7 @@ class CliTests(unittest.TestCase):
         self.invoke("init")
         cdp_status = {"status": "claimed", "signals": ["already claimed"], "balance_hint": None}
         with (
-            patch("aistudio_credit_keeper.cli.inspect_via_cdp", return_value=cdp_status),
+            patch("aistudio_credit_keeper.cli.inspect_via_cdp", return_value=cdp_status) as inspect,
             patch("aistudio_credit_keeper.cli.send_desktop") as desktop,
             patch("aistudio_credit_keeper.cli.send_webhook") as webhook,
             patch("aistudio_credit_keeper.cli.open_claim_page", return_value=True) as launch,
@@ -97,6 +99,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(status["notifications"], {"desktop": "sent", "webhook": "sent"})
         self.assertFalse(status["opened"])
         self.assertEqual(json.loads(self.invoke("ledger", "--json")[1]), [])
+        inspect.assert_called_once_with("http://127.0.0.1:9222", "https://me.developers.google.com/benefits")
         launch.assert_not_called()
         desktop.assert_called_once()
         self.assertEqual(webhook.call_args.args[0], "https://example.com/reminder")

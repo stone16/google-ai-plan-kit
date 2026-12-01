@@ -27,6 +27,7 @@ class BrowserTests(unittest.TestCase):
     def test_balance_hint_excludes_unlabeled_prices(self):
         self.assertIsNone(classify_page_text("Plan cost: $40.00")["balance_hint"])
         self.assertIsNone(classify_page_text("$10/month")["balance_hint"])
+        self.assertIsNone(classify_page_text("$10.000")["balance_hint"])
         self.assertEqual(
             classify_page_text("Available balance\nUS$1,200.50")["balance_hint"],
             "$1,200.50",
@@ -44,11 +45,30 @@ class BrowserTests(unittest.TestCase):
             "Set up prepay",
             "Link your Google AI Pro or Ultra plan",
             "Join the program",
+            "First set up a Google Cloud billing account",
+            "No billing accounts available",
+            "Create Google Cloud Billing Account",
         ):
             with self.subTest(phrase=phrase):
                 result = classify_page_text(f"{phrase}. Claim your monthly credits.")
                 self.assertEqual(result["status"], "setup_required")
                 self.assertEqual(result["signals"], [phrase.casefold()])
+
+    def test_benefits_card_requires_billing_before_it_is_claimable(self):
+        result = classify_page_text(
+            "$100 monthly Gen AI & Cloud credits\nAction Required\n"
+            "First set up a Google Cloud billing account\n"
+            "Create Google Cloud Billing Account\nNo billing accounts available"
+        )
+        self.assertEqual(result["status"], "setup_required")
+        self.assertEqual(result["balance_hint"], "$100")
+
+    def test_benefits_card_without_billing_prompt_is_claimable(self):
+        for amount in ("$10", "$40", "$100"):
+            with self.subTest(amount=amount):
+                result = classify_page_text(f"{amount} monthly Gen AI & Cloud credits")
+                self.assertEqual(result["status"], "claimable")
+                self.assertEqual(result["balance_hint"], amount)
 
     @patch("aistudio_credit_keeper.browser.webbrowser.open", return_value=True)
     def test_open_uses_only_selected_official_page(self, launch):
@@ -116,6 +136,24 @@ class BrowserTests(unittest.TestCase):
         with patch.dict(sys.modules, {"playwright.sync_api": module}):
             result = inspect_via_cdp("http://127.0.0.1:9222", url)
         self.assertEqual(result["status"], "setup_required")
+        context.new_page.assert_not_called()
+
+    def test_inspection_accepts_the_benefits_page_with_billing_ready(self):
+        module = MagicMock()
+        runtime = module.sync_playwright.return_value.__enter__.return_value
+        browser = runtime.chromium.connect_over_cdp.return_value
+        url = "https://me.developers.google.com/benefits"
+        page = MagicMock(url=url + "/?hl=en")
+        page.locator.return_value.inner_text.return_value = (
+            "$100 monthly Gen AI & Cloud credits\nEXPIRING ON: DEC 1, 2027\n"
+            "Always use this billing account\nApply"
+        )
+        context = MagicMock(pages=[page])
+        browser.contexts = [context]
+        with patch.dict(sys.modules, {"playwright.sync_api": module}):
+            result = inspect_via_cdp("http://127.0.0.1:9222", url)
+        self.assertEqual(result["status"], "claimable")
+        self.assertEqual(result["balance_hint"], "$100")
         context.new_page.assert_not_called()
 
     def test_temporary_tab_for_google_sign_in_never_reads_the_page(self):

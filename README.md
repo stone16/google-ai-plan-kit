@@ -2,7 +2,7 @@
 
 # AI Studio Credit Keeper
 
-Google AI Pro and Google AI Ultra subscribers can claim Developer Program credits each month in Google AI Studio. The monthly grant is easy to forget and expires 12 calendar months after issuance. This Python CLI reminds you to claim it and tracks when recorded grants expire.
+Google AI Pro and Google AI Ultra subscribers can claim Developer Program credits each month in Google Builders Hub. The monthly grant is easy to forget and expires 12 calendar months after issuance. This Python CLI reminds you to claim it and tracks when recorded grants expire.
 
 | Plan | Monthly grant |
 | --- | ---: |
@@ -26,7 +26,7 @@ aistudio-credit-keeper open
 aistudio-credit-keeper record
 ```
 
-In AI Studio, sign in with the eligible account and confirm the grant before running `record`. The billing page is the default. Use `open --target home` for the home page or `open --target program` to link your plan through the Google Developer Program at `https://developers.google.com/program`. Add `--no-browser` to print the URL. For a past grant, use the issuance date shown by Google and specify `--month` if the grant month differs.
+`open` defaults to Google Builders Hub Benefits at `https://me.developers.google.com/benefits`. Use `--target billing` for AI Studio billing, `--target home` for the AI Studio home page, or `--target program` for Google Developer Program. Add `--no-browser` to print the URL. Confirm the grant before running `record`. For a past grant, use the issuance date shown by Google and specify `--month` if the grant month differs.
 
 ```sh
 aistudio-credit-keeper record --month 2024-02 --date 2024-02-29 --amount 10 --note "February grant"
@@ -40,6 +40,15 @@ aistudio-credit-keeper ledger --active
 
 The ledger lives at `~/.config/aistudio-credit-keeper/ledger.json`. Set `AISTUDIO_CREDIT_KEEPER_DIR` or pass `--data-dir` to use another directory. The flag takes precedence. Back up the JSON file to preserve claim history.
 
+## First-Time Setup Checklist
+
+Use the Google account with the eligible Pro or Ultra subscription for all four steps.
+
+1. Accept the AI Studio Terms of Service. [AI Studio onboarding](https://aistudio.google.com/onboarding)
+2. Join Google Developer Program and link your Google AI Pro or Ultra plan. [Google Developer Program](https://developers.google.com/program)
+3. Create or link a Google Cloud Billing account. [AI Studio billing](https://aistudio.google.com/billing)
+4. Open Benefits in Google Builders Hub. On the **Monthly Gen AI & Cloud credits** card, select your billing account, check **Always use this billing account**, and click **Apply**. Each grant expires 12 months after issuance. [Google Builders Hub Benefits](https://me.developers.google.com/benefits)
+
 ## Optional Chrome inspection
 
 `open` is the guided claim flow. For a read-only hint from the page, install the optional browser extra and connect to an already running Chrome DevTools endpoint after signing in to AI Studio in that Chrome profile.
@@ -51,9 +60,9 @@ aistudio-credit-keeper check --cdp-url http://127.0.0.1:9222 --json
 
 Enable remote debugging on loopback with Chrome’s `--remote-debugging-port=9222` and use a separate, non-default `--user-data-dir` when Chrome requires one. Sign in manually in that profile. Keep the debug port private since clients with access can control the session.
 
-The inspection reports recognized claim or sign-in phrases and may show a labeled dollar balance, including eligible GCP credits. It reports `setup_required` when AI Studio redirects to onboarding, asks you to set up prepay billing, or prompts you to link your plan through the Developer Program. Complete any required setup in the browser and confirm the grant before running `record`. Changes to page copy, language, or layout can produce `unknown`.
+The inspection reports recognized claim or sign-in phrases and may show a labeled balance or monthly grant amount. It reports `setup_required` when Builders Hub has no billing account available, when AI Studio redirects to onboarding or requires prepay billing, or when the Developer Program prompts you to link your plan. Changes to page copy, language, or layout can produce `unknown`.
 
-`check` inspects billing by default. Use `--target home` or `--target program` to inspect a different page. With `--open-if-unclaimed`, it opens the selected page when the ledger has no claim and the inspection found none.
+With `--cdp-url`, `check` inspects Google Builders Hub Benefits by default. It accepts the same `--target billing`, `--target home`, and `--target program` alternatives as `open`. With `--open-if-unclaimed`, it opens the selected page when the ledger has no claim and the inspection found none.
 
 ## Reminders
 
@@ -98,7 +107,7 @@ aistudio-credit-keeper schedule --format github-actions --day 1 --hour 1 --minut
 
 **Why does Prepay need a positive paid balance?** AI Studio applies promotional credits before paid balance as long as the Prepay paid balance stays above $0. Check both values in AI Studio.
 
-**Why does the CLI ask me to claim manually?** Google authentication can require two-factor authentication or a passkey. You stay in control of the signed-in browser and confirm the grant directly in AI Studio.
+**Why does the CLI ask me to claim manually?** Google authentication can require two-factor authentication or a passkey. You stay in control of the signed-in browser and confirm the grant directly in Builders Hub.
 
 ## Security and privacy
 

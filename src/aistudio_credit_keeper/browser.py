@@ -5,10 +5,12 @@ from urllib.parse import urlsplit
 
 
 PAGES = {
+    "benefits": "https://me.developers.google.com/benefits",
     "billing": "https://aistudio.google.com/billing",
     "home": "https://aistudio.google.com/",
     "program": "https://developers.google.com/program",
 }
+DEFAULT_TARGET = "benefits"
 
 _SIGNALS = {
     "login_required": (
@@ -21,6 +23,9 @@ _SIGNALS = {
         r"set up prepay",
         r"link your google ai pro or ultra plan",
         r"join the program",
+        r"first set up a google cloud billing account",
+        r"no billing accounts available",
+        r"create google cloud billing account",
     ),
     "claimed": (
         r"(?:already|successfully) claimed",
@@ -31,18 +36,19 @@ _SIGNALS = {
         r"claim (?:your )?(?:monthly )?(?:\$\d+(?:\.\d{2})? )?credits?",
         r"(?:monthly |developer program )credits? (?:are )?available to claim",
         r"redeem (?:your |monthly |your monthly )credits?",
+        r"monthly gen ai & cloud credits",
     ),
 }
 _DOLLAR_AMOUNT = r"\$\s*\d+(?:,\d{3})*(?:\.\d{1,2})?"
 _BALANCE = re.compile(
     r"\b(?:(?:available|remaining|promotional|credit|prepay|paid|cash)\s+)*balance\b"
     rf"\s*:?\s*(?:USD?\s*)?({_DOLLAR_AMOUNT})(?![\d.,])"
-    rf"|({_DOLLAR_AMOUNT})\s+(?:eligible\s+gcp\s+credits|credits?\s+balance)\b",
+    rf"|({_DOLLAR_AMOUNT})\s+(?:eligible\s+gcp\s+credits|credits?\s+balance|monthly gen ai & cloud credits)\b",
     re.IGNORECASE,
 )
 
 
-def open_claim_page(target="billing"):
+def open_claim_page(target=DEFAULT_TARGET):
     return webbrowser.open(PAGES[target])
 
 
@@ -76,7 +82,7 @@ def _page_route(url):
 
 def inspect_via_cdp(cdp_url: str, url: str, timeout_ms: int = 5_000):
     if url not in PAGES.values():
-        return _inspection_hint("Choose an official Google AI Studio or Google Developer Program page.")
+        return _inspection_hint("Choose an official Google AI Studio, Developer Program, or Builders Hub page.")
     route = _page_route(url)
     try:
         from playwright.sync_api import sync_playwright

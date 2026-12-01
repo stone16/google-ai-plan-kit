@@ -2,7 +2,7 @@
 
 # AI Studio Credit Keeper
 
-Google AI Pro 和 Google AI Ultra 订阅者每月都可以在 Google AI Studio 领取 Developer Program 额度。额度需要手动领取，自发放日起 12 个月后到期。这个 Python 命令行工具会提醒你查看当月额度，并记录已领取额度的到期日。
+Google AI Pro 和 Google AI Ultra 订阅者每月都可以在 Google Builders Hub 领取 Developer Program 额度。额度需要手动领取，自发放日起 12 个月后到期。这个 Python 命令行工具会提醒你查看当月额度，并记录已领取额度的到期日。
 
 | 套餐 | 每月额度 |
 | --- | ---: |
@@ -26,7 +26,7 @@ aistudio-credit-keeper open
 aistudio-credit-keeper record
 ```
 
-用符合资格的账号登录 AI Studio，确认领取成功后再执行 `record`。默认打开账单页。用 `open --target home` 打开首页，或用 `open --target program` 前往 Google Developer Program（`https://developers.google.com/program`）关联订阅。只需网址时，加上 `--no-browser`。补录时请填写 Google 显示的发放日期。如果额度所属月份与发放月份不同，用 `--month` 指定额度所属月份。
+`open` 默认打开 Google Builders Hub 的 Benefits 页面（`https://me.developers.google.com/benefits`）。用 `--target billing` 打开 AI Studio 账单页，`--target home` 打开 AI Studio 首页，`--target program` 前往 Google Developer Program。只需网址时，加上 `--no-browser`。确认领取成功后再执行 `record`。补录时请填写 Google 显示的发放日期。如果额度所属月份与发放月份不同，用 `--month` 指定额度所属月份。
 
 ```sh
 aistudio-credit-keeper record --month 2024-02 --date 2024-02-29 --amount 10 --note "2 月额度"
@@ -40,6 +40,15 @@ aistudio-credit-keeper ledger --active
 
 账本默认保存在 `~/.config/aistudio-credit-keeper/ledger.json`。可使用 `AISTUDIO_CREDIT_KEEPER_DIR` 或 `--data-dir` 更换目录，命令行参数优先。备份 JSON 文件即可保留领取历史。
 
+## 首次领取避坑清单（实机验证）
+
+以下四步都使用订阅了 Google AI Pro 或 Ultra 且符合资格的同一个 Google 账号。
+
+1. 接受 AI Studio 服务条款。[AI Studio 初始设置](https://aistudio.google.com/onboarding)
+2. 加入 Google Developer Program，并关联 Google AI Pro 或 Ultra 订阅。[Google Developer Program](https://developers.google.com/program)
+3. 创建或关联 Google Cloud Billing 账号。[AI Studio 账单页](https://aistudio.google.com/billing)
+4. 打开 Google Builders Hub 的 Benefits 页面。在 **Monthly Gen AI & Cloud credits** 卡片中选择账单账号，勾选 **Always use this billing account**，再点击 **Apply**。每笔额度自发放日起 12 个月后到期。[Google Builders Hub Benefits](https://me.developers.google.com/benefits)
+
 ## 可选的 Chrome 只读检查
 
 `open` 会打开领取页面。若要让工具读取页面状态提示，先安装可选的浏览器组件，再连接已经启用 DevTools 调试且登录了 AI Studio 的 Chrome。
@@ -51,9 +60,9 @@ aistudio-credit-keeper check --cdp-url http://127.0.0.1:9222 --json
 
 使用 Chrome 的 `--remote-debugging-port=9222` 在本机回环地址启用远程调试。如果 Chrome 要求自定义用户数据目录，可通过 `--user-data-dir` 指定单独的目录，再手动登录。请勿公开调试端口，有权访问它的客户端可以控制浏览器会话。
 
-页面检查会识别领取或登录提示，也可能显示带标签的美元余额，包括可用的 GCP 额度。如果 AI Studio 跳转到初始设置页、要求启用预付费，或提示通过 Google Developer Program 关联订阅，检查会返回 `setup_required`。请在浏览器中完成所需设置，确认领取成功后再执行 `record`。页面文案、语言或布局变化可能导致结果为 `unknown`。
+页面检查会识别领取或登录提示，也可能显示带标签的余额或每月额度。如果 Builders Hub 找不到可用账单账号、AI Studio 跳转到初始设置页或要求启用预付费，或者 Google Developer Program 提示关联订阅，检查会返回 `setup_required`。页面文案、语言或布局变化可能导致结果为 `unknown`。
 
-`check` 默认检查账单页，也可以用 `--target home` 检查首页，或用 `--target program` 检查 Google Developer Program。如果本地没有领取记录，页面检查也没有识别到已领取状态，`--open-if-unclaimed` 会打开所选页面。
+传入 `--cdp-url` 时，`check` 默认检查 Google Builders Hub 的 Benefits 页面，也支持与 `open` 相同的 `--target billing`、`--target home` 和 `--target program` 选项。如果本地没有领取记录，页面检查也没有识别到已领取状态，`--open-if-unclaimed` 会打开所选页面。
 
 ## 提醒设置
 
