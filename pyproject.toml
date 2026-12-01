@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aistudio-credit-keeper"
+version = "0.1.0"
+description = "A local ledger and monthly reminder for Google AI Studio Developer Program credits"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.scripts]
+aistudio-credit-keeper = "aistudio_credit_keeper.cli:main"
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
