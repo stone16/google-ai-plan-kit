@@ -31,7 +31,7 @@ def _parser():
     status.add_argument("--today", metavar="YYYY-MM-DD")
     status.add_argument("--strict", action="store_true", help="Exit 2 if the selected month is unclaimed.")
 
-    opener = subcommands.add_parser("open", parents=[data_dir], help="Open Google AI Studio to claim credits.")
+    opener = subcommands.add_parser("open", parents=[data_dir], help="Open AI Studio or the Developer Program.")
     opener.add_argument("--target", choices=PAGES, default="billing")
     opener.add_argument("--no-browser", action="store_true")
 
@@ -50,6 +50,7 @@ def _parser():
 
     check = subcommands.add_parser("check", parents=[data_dir], help="Check status and optionally send reminders.")
     check.add_argument("--cdp-url", help="Optional Chrome remote debugging endpoint.")
+    check.add_argument("--target", choices=PAGES, default="billing", help="Page to inspect or open.")
     check.add_argument("--notify", action="store_true", help="Use desktop notifications.")
     check.add_argument("--webhook-url", help="Override AISTUDIO_WEBHOOK_URL for this invocation.")
     check.add_argument("--open-if-unclaimed", action="store_true")
@@ -135,16 +136,17 @@ def _remind(summary, args, errors):
 
 def _check(ledger, args, today):
     summary = ledger.summary(today.isoformat()[:7], today)
-    browser = inspect_via_cdp(args.cdp_url, PAGES["billing"]) if args.cdp_url else None
+    url = PAGES[args.target]
+    browser = inspect_via_cdp(args.cdp_url, url) if args.cdp_url else None
     opened = False
     errors = []
     if args.open_if_unclaimed and not summary["claimed"] and (browser or {}).get("status") != "claimed":
         try:
-            opened = open_claim_page()
+            opened = open_claim_page(args.target)
         except (OSError, RuntimeError):
             pass
         if not opened:
-            errors.append(f"Could not open a browser. Open {PAGES['billing']} manually.")
+            errors.append(f"Could not open a browser. Open {url} manually.")
     notifications = _remind(summary, args, errors)
     result = {**summary, "browser": browser, "opened": bool(opened), "notifications": notifications}
     _print_result(result, args.json, _format_check)

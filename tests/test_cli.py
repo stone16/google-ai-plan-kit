@@ -50,9 +50,32 @@ class CliTests(unittest.TestCase):
 
     def test_open_without_browser_is_exact_url(self):
         with patch("aistudio_credit_keeper.cli.open_claim_page") as launch:
-            code, output, _ = self.invoke("open", "--target", "home", "--no-browser")
-        self.assertEqual((code, output), (0, "https://aistudio.google.com/\n"))
+            for target, url in (
+                ("home", "https://aistudio.google.com/"),
+                ("program", "https://developers.google.com/program"),
+            ):
+                with self.subTest(target=target):
+                    code, output, _ = self.invoke("open", "--target", target, "--no-browser")
+                    self.assertEqual((code, output), (0, url + "\n"))
         launch.assert_not_called()
+
+    def test_check_uses_selected_target_for_inspection_and_opening(self):
+        self.assertEqual(self.invoke("init")[0], 0)
+        endpoint = "http://127.0.0.1:9222"
+        cdp_status = {"status": "setup_required", "signals": ["join the program"], "balance_hint": None}
+        with (
+            patch("aistudio_credit_keeper.cli.inspect_via_cdp", return_value=cdp_status) as inspect,
+            patch("aistudio_credit_keeper.cli.open_claim_page", return_value=True) as launch,
+            patch.dict(os.environ, {"AISTUDIO_WEBHOOK_URL": ""}),
+        ):
+            code, output, errors = self.invoke(
+                "check", "--target", "program", "--json", "--open-if-unclaimed", "--cdp-url", endpoint
+            )
+        self.assertEqual((code, errors), (0, ""))
+        self.assertEqual(json.loads(output)["browser"], cdp_status)
+        self.assertTrue(json.loads(output)["opened"])
+        inspect.assert_called_once_with(endpoint, "https://developers.google.com/program")
+        launch.assert_called_once_with("program")
 
     def test_check_keeps_local_status_and_uses_requested_reminder_channels(self):
         self.invoke("init")

@@ -26,7 +26,7 @@ aistudio-credit-keeper open
 aistudio-credit-keeper record
 ```
 
-In AI Studio, sign in with the eligible account and confirm the grant before running `record`. The billing page is the default. Use `open --target home` if the offer appears on the home page or `open --no-browser` to print the link. For a past grant, use the issuance date shown by Google and specify `--month` if the grant month differs.
+In AI Studio, sign in with the eligible account and confirm the grant before running `record`. The billing page is the default. Use `open --target home` for the home page or `open --target program` to link your plan through the Google Developer Program at `https://developers.google.com/program`. Add `--no-browser` to print the URL. For a past grant, use the issuance date shown by Google and specify `--month` if the grant month differs.
 
 ```sh
 aistudio-credit-keeper record --month 2024-02 --date 2024-02-29 --amount 10 --note "February grant"
@@ -49,7 +49,11 @@ python -m pip install -e ".[browser]"
 aistudio-credit-keeper check --cdp-url http://127.0.0.1:9222 --json
 ```
 
-Enable remote debugging on loopback with Chrome’s `--remote-debugging-port=9222` and use a separate, non-default `--user-data-dir` when Chrome requires one. Sign in manually in that profile. Keep the debug port private since clients with access can control the session. The inspection reads page text, reports recognized claim or sign-in phrases, and may show a labeled dollar balance. Changes to AI Studio’s copy, language, or layout can produce `unknown`. Confirm the result in the browser, then run `record` yourself. Add `--open-if-unclaimed` to `check` to open the billing page when there’s no local claim and the inspected page did not report one.
+Enable remote debugging on loopback with Chrome’s `--remote-debugging-port=9222` and use a separate, non-default `--user-data-dir` when Chrome requires one. Sign in manually in that profile. Keep the debug port private since clients with access can control the session.
+
+The inspection reports recognized claim or sign-in phrases and may show a labeled dollar balance, including eligible GCP credits. It reports `setup_required` when AI Studio redirects to onboarding, asks you to set up prepay billing, or prompts you to link your plan through the Developer Program. Complete any required setup in the browser and confirm the grant before running `record`. Changes to page copy, language, or layout can produce `unknown`.
+
+`check` inspects billing by default. Use `--target home` or `--target program` to inspect a different page. With `--open-if-unclaimed`, it opens the selected page when the ledger has no claim and the inspection found none.
 
 ## Reminders
 

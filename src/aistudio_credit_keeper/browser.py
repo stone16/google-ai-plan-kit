@@ -4,13 +4,23 @@ from contextlib import suppress
 from urllib.parse import urlsplit
 
 
-PAGES = {"billing": "https://aistudio.google.com/billing", "home": "https://aistudio.google.com/"}
+PAGES = {
+    "billing": "https://aistudio.google.com/billing",
+    "home": "https://aistudio.google.com/",
+    "program": "https://developers.google.com/program",
+}
 
 _SIGNALS = {
     "login_required": (
         r"sign in (?:to continue to|to) (?:google )?ai studio",
         r"sign in with (?:your )?google account",
         r"sign in to continue",
+    ),
+    "setup_required": (
+        r"prepay billing is required for this account",
+        r"set up prepay",
+        r"link your google ai pro or ultra plan",
+        r"join the program",
     ),
     "claimed": (
         r"(?:already|successfully) claimed",
@@ -23,9 +33,11 @@ _SIGNALS = {
         r"redeem (?:your |monthly |your monthly )credits?",
     ),
 }
+_DOLLAR_AMOUNT = r"\$\s*\d+(?:,\d{3})*(?:\.\d{1,2})?"
 _BALANCE = re.compile(
     r"\b(?:(?:available|remaining|promotional|credit|prepay|paid|cash)\s+)*balance\b"
-    r"\s*:?\s*(?:USD?\s*)?(\$\s*\d+(?:,\d{3})*(?:\.\d{2})?)(?![\d.,])",
+    rf"\s*:?\s*(?:USD?\s*)?({_DOLLAR_AMOUNT})(?![\d.,])"
+    rf"|({_DOLLAR_AMOUNT})\s+(?:eligible\s+gcp\s+credits|credits?\s+balance)\b",
     re.IGNORECASE,
 )
 
@@ -37,7 +49,7 @@ def open_claim_page(target="billing"):
 def classify_page_text(text: str):
     normalized = " ".join(text.casefold().replace("’", "'").split())
     balance = _BALANCE.search(normalized)
-    balance_hint = balance[1].replace(" ", "") if balance else None
+    balance_hint = (balance[1] or balance[2]).replace(" ", "") if balance else None
     for status, patterns in _SIGNALS.items():
         signals = []
         for pattern in patterns:
@@ -55,12 +67,17 @@ def _inspection_hint(message):
 
 def _page_route(url):
     parts = urlsplit(url)
-    return parts.scheme, parts.netloc.lower(), parts.path.rstrip("/")
+    host = parts.netloc.lower()
+    path = parts.path.rstrip("/")
+    if host == "aistudio.google.com":
+        path = re.sub(r"^/u/[0-9]+(?=/|$)", "", path)
+    return parts.scheme, host, path
 
 
 def inspect_via_cdp(cdp_url: str, url: str, timeout_ms: int = 5_000):
     if url not in PAGES.values():
-        return _inspection_hint("Choose an official Google AI Studio page.")
+        return _inspection_hint("Choose an official Google AI Studio or Google Developer Program page.")
+    route = _page_route(url)
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -73,26 +90,28 @@ def inspect_via_cdp(cdp_url: str, url: str, timeout_ms: int = 5_000):
                 return _inspection_hint("Sign in to AI Studio in the Chrome profile exposed through CDP.")
             for context in browser.contexts:
                 for page in context.pages:
-                    if _page_route(page.url) == _page_route(url):
-                        return _inspect_page(page, timeout_ms)
+                    if _page_route(page.url) == route:
+                        return _inspect_page(page, timeout_ms, route[1])
             page = browser.contexts[0].new_page()
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
-                return _inspect_page(page, timeout_ms)
+                return _inspect_page(page, timeout_ms, route[1])
             finally:
                 with suppress(Exception):
                     page.close()
     except Exception:
         return _inspection_hint(
             "Could not inspect Chrome. Start Chrome with remote debugging enabled on localhost, "
-            "sign in to AI Studio, and verify --cdp-url and the billing page."
+            "sign in to AI Studio, and verify --cdp-url and the selected page."
         )
 
 
-def _inspect_page(page, timeout_ms):
-    scheme, host, _ = _page_route(page.url)
+def _inspect_page(page, timeout_ms, expected_host):
+    scheme, host, path = _page_route(page.url)
     if scheme == "https" and host == "accounts.google.com":
         return {"status": "login_required", "signals": ["Google sign-in page"], "balance_hint": None}
-    if scheme != "https" or host != "aistudio.google.com":
-        return _inspection_hint("The billing page redirected away from Google AI Studio.")
+    if scheme != "https" or host != expected_host:
+        return _inspection_hint("The selected page redirected away from its expected Google site.")
+    if host == "aistudio.google.com" and path == "/onboarding":
+        return {"status": "setup_required", "signals": ["AI Studio onboarding page"], "balance_hint": None}
     return classify_page_text(page.locator("body").inner_text(timeout=timeout_ms))

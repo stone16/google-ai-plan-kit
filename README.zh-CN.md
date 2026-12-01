@@ -26,7 +26,7 @@ aistudio-credit-keeper open
 aistudio-credit-keeper record
 ```
 
-用符合资格的账号登录 AI Studio，确认领取成功后再执行 `record`。默认打开账单页。若领取入口在首页，用 `open --target home`。只需网址时，用 `open --no-browser`。补录时请填写 Google 显示的发放日期。如果额度所属月份与发放月份不同，用 `--month` 指定额度所属月份。
+用符合资格的账号登录 AI Studio，确认领取成功后再执行 `record`。默认打开账单页。用 `open --target home` 打开首页，或用 `open --target program` 前往 Google Developer Program（`https://developers.google.com/program`）关联订阅。只需网址时，加上 `--no-browser`。补录时请填写 Google 显示的发放日期。如果额度所属月份与发放月份不同，用 `--month` 指定额度所属月份。
 
 ```sh
 aistudio-credit-keeper record --month 2024-02 --date 2024-02-29 --amount 10 --note "2 月额度"
@@ -49,7 +49,11 @@ python -m pip install -e ".[browser]"
 aistudio-credit-keeper check --cdp-url http://127.0.0.1:9222 --json
 ```
 
-使用 Chrome 的 `--remote-debugging-port=9222` 在本机回环地址启用远程调试。如果 Chrome 要求自定义用户数据目录，可通过 `--user-data-dir` 指定单独的目录，再手动登录。请勿公开调试端口，有权访问它的客户端可以控制浏览器会话。工具只读取页面文字并识别领取或登录提示，有时也会显示页面中带标签的美元余额。页面文案、语言或布局变化可能导致结果为 `unknown`。请在浏览器里确认后自行执行 `record`。如果本地没有记录，页面检查也没有识别到已领取状态，`check --open-if-unclaimed` 会打开账单页。
+使用 Chrome 的 `--remote-debugging-port=9222` 在本机回环地址启用远程调试。如果 Chrome 要求自定义用户数据目录，可通过 `--user-data-dir` 指定单独的目录，再手动登录。请勿公开调试端口，有权访问它的客户端可以控制浏览器会话。
+
+页面检查会识别领取或登录提示，也可能显示带标签的美元余额，包括可用的 GCP 额度。如果 AI Studio 跳转到初始设置页、要求启用预付费，或提示通过 Google Developer Program 关联订阅，检查会返回 `setup_required`。请在浏览器中完成所需设置，确认领取成功后再执行 `record`。页面文案、语言或布局变化可能导致结果为 `unknown`。
+
+`check` 默认检查账单页，也可以用 `--target home` 检查首页，或用 `--target program` 检查 Google Developer Program。如果本地没有领取记录，页面检查也没有识别到已领取状态，`--open-if-unclaimed` 会打开所选页面。
 
 ## 提醒设置
 

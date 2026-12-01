@@ -26,10 +26,29 @@ class BrowserTests(unittest.TestCase):
 
     def test_balance_hint_excludes_unlabeled_prices(self):
         self.assertIsNone(classify_page_text("Plan cost: $40.00")["balance_hint"])
+        self.assertIsNone(classify_page_text("$10/month")["balance_hint"])
         self.assertEqual(
             classify_page_text("Available balance\nUS$1,200.50")["balance_hint"],
             "$1,200.50",
         )
+
+    def test_eligible_gcp_credits_balance(self):
+        for amount in ("$0", "$100", "$1,200.50"):
+            with self.subTest(amount=amount):
+                result = classify_page_text(f"{amount} eligible GCP credits")
+                self.assertEqual(result["balance_hint"], amount)
+
+    def test_setup_required_signals(self):
+        for phrase in (
+            "Prepay billing is required for this account",
+            "Set up prepay",
+            "Link your Google AI Pro or Ultra plan",
+            "Join the program",
+        ):
+            with self.subTest(phrase=phrase):
+                result = classify_page_text(f"{phrase}. Claim your monthly credits.")
+                self.assertEqual(result["status"], "setup_required")
+                self.assertEqual(result["signals"], [phrase.casefold()])
 
     @patch("aistudio_credit_keeper.browser.webbrowser.open", return_value=True)
     def test_open_uses_only_selected_official_page(self, launch):
@@ -59,7 +78,7 @@ class BrowserTests(unittest.TestCase):
         browser = runtime.chromium.connect_over_cdp.return_value
         context = MagicMock()
         browser.contexts = [context]
-        page = MagicMock(url=PAGES["billing"])
+        page = MagicMock(url="https://aistudio.google.com/u/1/billing")
         context.pages = [page]
         page.locator.return_value.inner_text.return_value = "Claim your monthly credits"
         with patch.dict(sys.modules, {"playwright.sync_api": module}):
@@ -67,6 +86,36 @@ class BrowserTests(unittest.TestCase):
         page.goto.assert_not_called()
         page.close.assert_not_called()
         browser.close.assert_not_called()
+        context.new_page.assert_not_called()
+
+    def test_temporary_tab_for_onboarding_uses_url_instead_of_body(self):
+        module = MagicMock()
+        runtime = module.sync_playwright.return_value.__enter__.return_value
+        browser = runtime.chromium.connect_over_cdp.return_value
+        context = MagicMock(pages=[])
+        browser.contexts = [context]
+        page = context.new_page.return_value
+        page.url = "https://aistudio.google.com/u/1/onboarding"
+        page.locator.return_value.inner_text.return_value = "Skip to main content"
+        with patch.dict(sys.modules, {"playwright.sync_api": module}):
+            result = inspect_via_cdp("http://127.0.0.1:9222", PAGES["billing"])
+        self.assertEqual(result["status"], "setup_required")
+        self.assertTrue(result["signals"])
+        page.locator.assert_not_called()
+        page.close.assert_called_once()
+
+    def test_inspection_accepts_the_developer_program_page(self):
+        module = MagicMock()
+        runtime = module.sync_playwright.return_value.__enter__.return_value
+        browser = runtime.chromium.connect_over_cdp.return_value
+        url = "https://developers.google.com/program"
+        page = MagicMock(url=url)
+        page.locator.return_value.inner_text.return_value = "Join the program"
+        context = MagicMock(pages=[page])
+        browser.contexts = [context]
+        with patch.dict(sys.modules, {"playwright.sync_api": module}):
+            result = inspect_via_cdp("http://127.0.0.1:9222", url)
+        self.assertEqual(result["status"], "setup_required")
         context.new_page.assert_not_called()
 
     def test_temporary_tab_for_google_sign_in_never_reads_the_page(self):
