@@ -87,6 +87,8 @@ aistudio-credit-keeper check --cdp-url http://127.0.0.1:9222 --json
 
 ## 提醒设置
 
+未领取提醒会附上 `check --target` 选定的页面链接，默认是 Builders Hub 的 Benefits 页面。独立的 GitHub Actions 工作流固定链接到该权益页。
+
 `check --notify` 使用 macOS 通知中心或 Linux 的 `notify-send`。通过 `AISTUDIO_WEBHOOK_URL` 配置 Webhook，也可以用 `check --webhook-url` 临时指定地址。当月尚未登记领取，或有额度临近到期时，工具会向已配置的渠道发送提醒。桌面通知和 Webhook 可以同时启用。发送失败时退出码为 1。
 
 通用 Webhook 接收包含 `text`、`title` 和 `status` 的 JSON POST。工具会为 Slack、Discord、飞书/Lark、钉钉和公共 ntfy 服务的标准地址转换消息格式。根据平台设置放行相应请求，也可以用转发服务处理请求签名或关键词。Bark 和自建 ntfy 可以通过转发服务接收通用 JSON，再转换成目标格式。向远程服务发送提醒时请使用 HTTPS。

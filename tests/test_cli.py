@@ -61,23 +61,25 @@ class CliTests(unittest.TestCase):
                     self.assertEqual((code, output), (0, url + "\n"))
         launch.assert_not_called()
 
-    def test_check_uses_selected_target_for_inspection_and_opening(self):
+    def test_check_uses_selected_target_for_inspection_opening_and_reminders(self):
         self.assertEqual(self.invoke("init")[0], 0)
         endpoint = "http://127.0.0.1:9222"
         cdp_status = {"status": "setup_required", "signals": ["join the program"], "balance_hint": None}
         with (
             patch("aistudio_credit_keeper.cli.inspect_via_cdp", return_value=cdp_status) as inspect,
             patch("aistudio_credit_keeper.cli.open_claim_page", return_value=True) as launch,
+            patch("aistudio_credit_keeper.cli.send_desktop") as desktop,
             patch.dict(os.environ, {"AISTUDIO_WEBHOOK_URL": ""}),
         ):
             code, output, errors = self.invoke(
-                "check", "--target", "program", "--json", "--open-if-unclaimed", "--cdp-url", endpoint
+                "check", "--target", "program", "--json", "--notify", "--open-if-unclaimed", "--cdp-url", endpoint
             )
         self.assertEqual((code, errors), (0, ""))
         self.assertEqual(json.loads(output)["browser"], cdp_status)
         self.assertTrue(json.loads(output)["opened"])
         inspect.assert_called_once_with(endpoint, "https://developers.google.com/program")
         launch.assert_called_once_with("program")
+        self.assertIn("https://developers.google.com/program", desktop.call_args.args[1])
 
     def test_check_keeps_local_status_and_uses_requested_reminder_channels(self):
         self.invoke("init")
@@ -102,7 +104,9 @@ class CliTests(unittest.TestCase):
         inspect.assert_called_once_with("http://127.0.0.1:9222", "https://me.developers.google.com/benefits")
         launch.assert_not_called()
         desktop.assert_called_once()
+        self.assertIn("https://me.developers.google.com/benefits", desktop.call_args.args[1])
         self.assertEqual(webhook.call_args.args[0], "https://example.com/reminder")
+        self.assertIn("https://me.developers.google.com/benefits", webhook.call_args.args[1]["text"])
 
     def test_notification_failures_are_reported_without_echoing_url(self):
         self.invoke("init")
@@ -140,7 +144,9 @@ class CliTests(unittest.TestCase):
         self.assertIn("5 9 2 * * ", cron)
         self.assertIn(r"/path with spaces/ledger\%backup", cron)
         workflow = Path(__file__).resolve().parents[1] / "templates/github-actions-reminder.yml"
-        self.assertEqual(render_schedule("github-actions", 9, 0, 1), workflow.read_text(encoding="utf-8"))
+        rendered_workflow = render_schedule("github-actions", 9, 0, 1)
+        self.assertIn("https://me.developers.google.com/benefits", rendered_workflow)
+        self.assertEqual(rendered_workflow, workflow.read_text(encoding="utf-8"))
 
     @patch("aistudio_credit_keeper.notify.subprocess.run")
     def test_desktop_passes_title_and_text_as_arguments(self, run):

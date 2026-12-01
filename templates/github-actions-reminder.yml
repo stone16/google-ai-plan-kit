@@ -23,7 +23,7 @@ jobs:
             const month = new Date().toISOString().slice(0, 7);
             const title = `Google AI Studio credit reminder (${month})`;
             const text = "Check and claim this month's Developer Program credits in "
-              + "https://aistudio.google.com/billing then record the claim in your local ledger.";
+              + "https://me.developers.google.com/benefits then record the claim in your local ledger.";
             const url = process.env.AISTUDIO_WEBHOOK_URL;
             if (url) {
               try {

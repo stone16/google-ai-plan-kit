@@ -117,7 +117,7 @@ def _remind(summary, args, errors):
     title = "Google AI Studio credit reminder"
     text = _format_status(summary)
     if not summary["claimed"]:
-        text += f'\nCheck {PAGES["billing"]} and record the claim.'
+        text += f'\nCheck {PAGES[args.target]} and record the claim.'
     payload = {"text": text, "title": title, "status": "expiring-soon" if summary["claimed"] else "unclaimed"}
     webhook_url = args.webhook_url or os.environ.get("AISTUDIO_WEBHOOK_URL")
     channels = {}

@@ -87,6 +87,8 @@ With `--cdp-url`, `check` inspects Google Builders Hub Benefits by default. It a
 
 ## Reminders
 
+Unclaimed-credit reminders link to the page selected by `check --target`, which defaults to Builders Hub Benefits. The standalone GitHub Actions workflow always links to Builders Hub Benefits.
+
 `check --notify` uses macOS Notification Center or Linux `notify-send`. Use `AISTUDIO_WEBHOOK_URL` for webhook delivery, or `check --webhook-url` for a one-off override. Configured channels send when the current month is unclaimed or a grant is expiring soon. The desktop flag and webhook URL can be combined. A failed delivery returns exit code 1.
 
 Custom endpoints receive a JSON POST with `text`, `title`, and `status`. Standard Slack, Discord, Feishu/Lark, DingTalk, and public ntfy webhook URLs receive provider-specific JSON. Configure provider security settings that accept these requests or use an adapter for request signing or keyword requirements. For Bark or self-hosted ntfy, use an adapter that accepts the generic JSON payload and forwards it in the receiver’s required format. Use HTTPS when sending to a remote receiver.
