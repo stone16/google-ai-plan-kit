@@ -10,6 +10,7 @@
 | Page classification and optional CDP | `src/aistudio_credit_keeper/browser.py` |
 | Notifications and scheduler rendering | `src/aistudio_credit_keeper/notify.py`, `src/aistudio_credit_keeper/schedule.py` |
 | Standalone workflow and its default schedule | `templates/github-actions-reminder.yml` |
+| Project verification skill and feature map | [.agents/skills/verify/SKILL.md](.agents/skills/verify/SKILL.md) |
 | Tests and user docs | `tests/`, `README.md`, `README.zh-CN.md` |
 
 - Run `PYTHONPATH=src python3 -m unittest discover -s tests -v`. Exercise browser and network paths with mocks.
