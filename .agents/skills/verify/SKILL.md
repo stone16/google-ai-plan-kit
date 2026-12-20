@@ -11,7 +11,7 @@ This skill drives the real Python CLI (`python3 -m aistudio_credit_keeper`) in i
 
 - Never read or write `~/.config/aistudio-credit-keeper/ledger.json`, real browser profiles, Chrome CDP sessions, macOS Keychain, or personal secrets.
 - Never call live Google URLs, Google authentication, billing/credit APIs, real external webhooks (Slack/Discord/Feishu/DingTalk/ntfy.sh), or OS desktop notification UI (`--notify`).
-- Always unset `AISTUDIO_WEBHOOK_URL` and `AISTUDIO_CREDIT_KEEPER_DIR`, set `HOME` to a disposable temp directory, and pass `--data-dir` to an isolated temp path.
+- Always unset `AISTUDIO_WEBHOOK_URL`, `AISTUDIO_CREDIT_KEEPER_DIR`, and proxy variables (`http_proxy`, `https_proxy`, `all_proxy`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`), set `NO_PROXY=127.0.0.1,localhost` and `PYTHONDONTWRITEBYTECODE=1`, set `HOME` to a disposable temp directory, and pass `--data-dir` to an isolated temp path.
 
 ## Launch
 
@@ -57,8 +57,9 @@ Available case IDs:
 
 Exit codes (never silently green):
 - `0`: `status=verified` (`executed > 0` and `failed == 0`).
-- `1`: `status=failed` (`failed > 0` or doctor failed).
-- `2`: `status=unverified` (`executed == 0`, e.g., `--skip-all` or unmatched `--only`).
+- `1`: `status=failed` (`failed > 0`, doctor failed, or unknown `--only` case ID).
+- `2`: `status=unverified` (`executed == 0`, e.g., `--skip-all`).
+- `130` / `143`: interrupted by `SIGINT` / `SIGTERM` after cleaning up scratch and loopback stub PID (never writes `status=verified`).
 
 ## Evidence
 
@@ -84,10 +85,10 @@ The following require human action in a real environment and remain unverified b
 
 ## Cleanup
 
-`verify.sh` traps `EXIT`, `INT`, and `TERM` to:
+`verify.sh` traps `EXIT` for cleanup and traps `INT` (`exit 130`) and `TERM` (`exit 143`) so interrupted runs clean up and exit non-zero without writing `status=verified`:
 1. Terminate only `$STUB_PID` (the loopback `webhook_stub.py` process started by this run), never killing by process name.
 2. Remove only `$RUN_SCRATCH` (the run's `mktemp -d` directory).
-3. Leave `$EVIDENCE_DIR` intact so proof artifacts survive teardown.
+3. Leave `$EVIDENCE_DIR` intact so proof artifacts survive teardown (reused evidence directories clear only the five harness-managed filenames at run start).
 
 ## Helpers
 

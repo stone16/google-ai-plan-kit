@@ -14,6 +14,8 @@ EVIDENCE_DIR=""
 DOCTOR_ONLY=0
 SKIP_ALL=0
 ONLY_LIST=""
+ONLY_SET=0
+ALL_CASES="unit-baseline ledger-lifecycle check-and-reminders page-open schedule-rendering"
 
 usage() {
   cat <<'EOF'
@@ -43,6 +45,11 @@ while [ "$#" -gt 0 ]; do
         echo "Missing argument for --only" >&2
         exit 1
       fi
+      if [ -z "$2" ]; then
+        echo "Empty case ID in --only" >&2
+        exit 1
+      fi
+      ONLY_SET=1
       if [ -z "$ONLY_LIST" ]; then
         ONLY_LIST="$2"
       else
@@ -103,11 +110,62 @@ cleanup() {
     rm -rf "$RUN_SCRATCH"
   fi
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-# Isolate environment so real user config, webhooks, or browsers are never touched.
+# Isolate environment so real user config, webhooks, proxies, bytecode, or browsers are never touched.
 unset AISTUDIO_WEBHOOK_URL
 unset AISTUDIO_CREDIT_KEEPER_DIR
+unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
+export NO_PROXY="127.0.0.1,localhost"
+export no_proxy="127.0.0.1,localhost"
+export PYTHONDONTWRITEBYTECODE=1
+
+validate_only_list() {
+  local raw="$1"
+  local rest="$raw"
+  local token=""
+  local known=""
+  local matched=0
+
+  if [ "$ONLY_SET" -eq 0 ]; then
+    return 0
+  fi
+  case ",$raw," in
+    *",,"*)
+      echo "Empty case ID in --only: '$raw'" >&2
+      return 1
+      ;;
+  esac
+  while :; do
+    case "$rest" in
+      *,*)
+        token="${rest%%,*}"
+        rest="${rest#*,}"
+        ;;
+      *)
+        token="$rest"
+        rest=""
+        ;;
+    esac
+    matched=0
+    for known in $ALL_CASES; do
+      if [ "$token" = "$known" ]; then
+        matched=1
+        break
+      fi
+    done
+    if [ "$matched" -ne 1 ]; then
+      echo "Unknown case ID in --only: $token (valid: $ALL_CASES)" >&2
+      return 1
+    fi
+    if [ -z "$rest" ]; then
+      break
+    fi
+  done
+  return 0
+}
 
 run_doctor() {
   local ok=1
@@ -168,6 +226,10 @@ if [ "$DOCTOR_ONLY" -eq 1 ]; then
   exit $?
 fi
 
+if ! validate_only_list "$ONLY_LIST"; then
+  exit 1
+fi
+
 RUN_SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/google-ai-plan-kit-verify.XXXXXX")"
 if [ -z "$RUN_SCRATCH" ] || [ ! -d "$RUN_SCRATCH" ]; then
   echo "Failed to create isolated scratch directory." >&2
@@ -182,6 +244,13 @@ if [ -z "$EVIDENCE_DIR" ]; then
   EVIDENCE_DIR="${TMPDIR:-/tmp}/google-ai-plan-kit-verify-evidence-$(date +%Y%m%dT%H%M%S)-$$"
 fi
 mkdir -p "$EVIDENCE_DIR"
+# Clear stale artifacts from prior runs in a reused evidence directory without touching unrelated files.
+rm -f \
+  "$EVIDENCE_DIR/cases.log" \
+  "$EVIDENCE_DIR/summary.txt" \
+  "$EVIDENCE_DIR/unit-baseline.txt" \
+  "$EVIDENCE_DIR/ledger-snapshot.json" \
+  "$EVIDENCE_DIR/webhook-requests.jsonl"
 CASES_LOG="$EVIDENCE_DIR/cases.log"
 : > "$CASES_LOG"
 
@@ -574,8 +643,6 @@ if ! run_doctor >>"$CASES_LOG" 2>&1; then
   cat "$CASES_LOG" >&2
   exit 1
 fi
-
-ALL_CASES="unit-baseline ledger-lifecycle check-and-reminders page-open schedule-rendering"
 
 for cid in $ALL_CASES; do
   if ! should_run_case "$cid"; then
